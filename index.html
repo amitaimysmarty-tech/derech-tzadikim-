@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>דרך צדיקים – קברי צדיקים בישראל ובעולם</title>
 <meta name="description" content="מדריך לקברי צדיקים ומקומות קדושים בישראל ובעולם: מפה, חיפוש, ימי הילולה, ניווט, תהילים ותפילות. חינם, לזיכוי הרבים.">
-<link rel="canonical" href="https://amitaimysmarty-tech.github.io/derech-tzadikim-/">
+<link rel="canonical" href="https://derech-tzadikim-il.netlify.app/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
 <meta name="apple-mobile-web-app-title" content="דרך צדיקים">
@@ -14,8 +14,8 @@
 <meta property="og:site_name" content="דרך צדיקים">
 <meta property="og:title" content="דרך צדיקים – קברי צדיקים בישראל ובעולם">
 <meta property="og:description" content="מדריך לקברי צדיקים ומקומות קדושים בישראל ובעולם: מפה, חיפוש, ימי הילולה, ניווט, תהילים ותפילות. חינם, לזיכוי הרבים.">
-<meta property="og:url" content="https://amitaimysmarty-tech.github.io/derech-tzadikim-/">
-<meta property="og:image" content="https://amitaimysmarty-tech.github.io/derech-tzadikim-/logo-512.jpg">
+<meta property="og:url" content="https://derech-tzadikim-il.netlify.app/">
+<meta property="og:image" content="https://derech-tzadikim-il.netlify.app/logo-512.jpg">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
@@ -1820,7 +1820,7 @@ function storySection(g,w){var h=mk("h3",null,"סיפורים, ישועות וס
   stView={g:g,list:list,count:cn,jump:stView&&stView.pendingJump};drawStories(g,list)}
 
 /* ---------- reels ---------- */
-var APP_URL="https://amitaimysmarty-tech.github.io/derech-tzadikim-/";
+var APP_URL="https://derech-tzadikim-il.netlify.app/";
 function waSend(q,lines,yl){askConfirm(q,function(){var u="https://wa.me/"+CONTACT_PHONE+"?text="+encodeURIComponent(lines.filter(Boolean).join("\n"));var w=window.open(u,"_blank");if(w)w.opener=null;else location.href=u},yl||"שליחה בוואטסאפ")}
 function graveUrl(g){return APP_URL+"#g-"+g.id}
 function graveLines(g){return ["קבר חדש לאתר דרך צדיקים","שם: "+g.name,g.period?"תקופה: "+g.period:"","יישוב: "+g.city,g.address?"כתובת: "+g.address:"",g.lat!=null?"מיקום: https://www.google.com/maps/search/?api=1&query="+g.lat+","+g.lng:"","על הצדיק: "+g.summary]}
