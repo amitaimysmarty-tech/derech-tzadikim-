@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://amitaimysmarty-tech.github.io/derech-tzadikim-/sitemap.xml
