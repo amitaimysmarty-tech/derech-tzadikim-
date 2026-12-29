@@ -2208,7 +2208,7 @@ if(/[?&]install=1/.test(location.search)&&!isInstalled())setTimeout(installApp,9
 /* ---------- boot ---------- */
 function setHH(){var h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")}setHH();window.addEventListener("resize",setHH);
 buildChips();buildMap();
-fetch("data.json").then(function(r){return r.json()}).then(function(d){graves=d.map(function(g){g.user=false;return g});applyLocs();render(false);route();updTourBadge();calTile()})
+fetch("data.json").then(function(r){return r.json()}).then(function(d){graves=d.map(function(g){g.user=false;return g});applyLocs();render(false);route();updTourBadge();calTile();})
  .catch(function(){$("count").textContent="לא ניתן לטעון את מאגר הקברים. נסו לרענן.";render(false)});
 
 var CONTACT_PHONE="972526418667";/* מספר ליצירת קשר לתרומות, בפורמט בינלאומי ללא +, למשל 9725XXXXXXXX */
