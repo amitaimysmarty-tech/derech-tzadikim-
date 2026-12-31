@@ -2,10 +2,11 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>if(/github\.io$/.test(location.hostname))location.replace("https://derech-tzadikim-il.web.app/"+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>דרך צדיקים – קברי צדיקים בישראל ובעולם</title>
 <meta name="description" content="מדריך לקברי צדיקים ומקומות קדושים בישראל ובעולם: מפה, חיפוש, ימי הילולה, ניווט, תהילים ותפילות. חינם, לזיכוי הרבים.">
-<link rel="canonical" href="https://amitaimysmarty-tech.github.io/derech-tzadikim-/">
+<link rel="canonical" href="https://derech-tzadikim-il.web.app/">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#080d1c">
 <meta name="apple-mobile-web-app-title" content="דרך צדיקים">
@@ -14,8 +15,8 @@
 <meta property="og:site_name" content="דרך צדיקים">
 <meta property="og:title" content="דרך צדיקים – קברי צדיקים בישראל ובעולם">
 <meta property="og:description" content="מדריך לקברי צדיקים ומקומות קדושים בישראל ובעולם: מפה, חיפוש, ימי הילולה, ניווט, תהילים ותפילות. חינם, לזיכוי הרבים.">
-<meta property="og:url" content="https://amitaimysmarty-tech.github.io/derech-tzadikim-/">
-<meta property="og:image" content="https://amitaimysmarty-tech.github.io/derech-tzadikim-/logo-512.jpg">
+<meta property="og:url" content="https://derech-tzadikim-il.web.app/">
+<meta property="og:image" content="https://derech-tzadikim-il.web.app/logo-512.jpg">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
@@ -968,6 +969,7 @@ body:has(#nl-badge-frame)::after{content:"";position:fixed;inset-inline:0;bottom
   </section>
 
   <footer class="foot vw" id="sources">
+    <p><a href="privacy.html">מדיניות פרטיות</a> · <a href="terms.html">תנאי שימוש</a> · <a href="accessibility.html">הצהרת נגישות</a></p>
     המידע באפליקציה הוא לעיון בלבד ואינו פסיקת הלכה. תקצירים לקוחים מוויקיפדיה העברית ברישיון CC BY-SA, ומיקומים ממקורות ציבוריים כמו ויקיפדיה ו-<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (משתתפי OpenStreetMap). לפני ההגעה בדקו שילוט והנחיות בשטח, ובאתרים ביהודה ובשומרון בדקו הנחיות ביטחון.
   </footer>
 </main>
@@ -1888,7 +1890,7 @@ $("form").addEventListener("submit",function(e){e.preventDefault();
   var reg=$("f_region").value;if(loc&&!inIL({lat:loc[0],lng:loc[1]}))reg="abroad";
   var g={id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name,period:$("f_period").value.trim(),city:city,address:addr,region:reg,lat:loc?loc[0]:null,lng:loc?loc[1]:null,summary:desc,user:true};
   userLocal.push(g);try{localStorage.setItem("tz_user_graves",JSON.stringify(userLocal))}catch(x){}
-  addSub({id:"q"+g.id,type:"grave",g:g}).catch(function(){});var files=$("f_photo").files;closeForm();state.region="all";state.q="";$("q").value="";buildChips();render(false);location.hash="g-"+g.id;sendGrave(g);
+  var hasPhoto=$("f_photo").files.length>0,sent=addSub({id:"q"+g.id,type:"grave",g:g});var files=$("f_photo").files;closeForm();state.region="all";state.q="";$("q").value="";buildChips();render(false);location.hash="g-"+g.id;sent.then(function(){if(hasPhoto)waSend("הקבר נשלח לאישור. התמונה נשמרה רק במכשיר שלכם; שלחו אותה אלינו בוואטסאפ.",graveLines(g));else toast("תודה! הקבר נשלח לאישור")},function(){sendGrave(g)});
   if(files&&files.length)addPhotos(g.id,files,true).then(function(n){if(n)showPage(g.id)})});
 
 /* ---------- moderation: submissions, GPS reports, admin queue ---------- */
@@ -1914,20 +1916,23 @@ function reportLoc(g){if(!navigator.geolocation){toast("המכשיר לא תומ
   navigator.geolocation.getCurrentPosition(function(p){var c=p.coords,acc=Math.round(c.accuracy||9999),d=km(g.lat,g.lng,c.latitude,c.longitude),lim=g.locLevel==="city"?15:3;
     if(acc>25){toast("הדיוק כרגע "+acc+" מ׳. צריך דיוק של 25 מ׳ לפחות: צאו לשטח פתוח ונסו שוב.");return}
     if(d>lim){toast("נראה שאתם במרחק "+fmtKm(d)+" מהמקום הרשום, ולכן הדיווח לא נשלח.");return}
+    if(sdb&&myUid){askConfirm("לשלוח את המיקום הנוכחי שלכם (דיוק "+acc+" מ׳) לאישור?",function(){addSub({type:"loc",graveId:g.id,lat:c.latitude,lng:c.longitude,acc:acc}).then(function(){toast("תודה! המיקום נשלח לאישור")},function(){toast("השליחה נכשלה. נסו שוב.")})},"כן, שלח");return}
     waSend("לשלוח לנו בוואטסאפ את המיקום הנוכחי שלכם (דיוק "+acc+" מ׳) כמיקום המדויק של הציון? נבדוק אותו לפני העדכון.",["מיקום מדויק לאתר דרך צדיקים","קבר: "+g.name,"מיקום: https://www.google.com/maps/search/?api=1&query="+c.latitude.toFixed(6)+","+c.longitude.toFixed(6),"דיוק: "+acc+" מ׳",graveUrl(g)])},
     function(e){toast(e&&e.code===1?"אין הרשאה לאיתור מיקום":"לא הצלחנו לאתר מיקום. נסו שוב.")},{enableHighAccuracy:true,timeout:25000,maximumAge:0})}
-function pendingItems(){var d=doneSet(),out=[];Object.keys(subsAll).forEach(function(uid){(subsAll[uid]||[]).forEach(function(x){if(x&&x.id&&!d[String(x.id)]&&(x.type==="grave"||x.type==="loc"))out.push({uid:uid,x:x})})});return out.sort(function(a,b){return (+a.x.ts||0)-(+b.x.ts||0)})}
+function pendingItems(){var d=doneSet(),out=[];Object.keys(subsAll).forEach(function(uid){(subsAll[uid]||[]).forEach(function(x){if(x&&x.id&&!d[String(x.id)]&&(x.type==="grave"||x.type==="loc"||x.type==="story"))out.push({uid:uid,x:x})})});return out.sort(function(a,b){return (+a.x.ts||0)-(+b.x.ts||0)})}
 function updQueue(){var b=$("mAdmin");if(!b)return;b.hidden=!isOwnerV;var n=isOwnerV?pendingItems().length:0;$("qCount").textContent=n?" ("+n+")":"";if(location.hash==="#admin")showAdmin()}
 function markDone(id){var dn=(adminQ.done||[]).concat([String(id)]).slice(-3000);return sdb.doc("admin/queue").set({done:dn})}
 function showAdmin(){var p=$("page");p.textContent="";var w=mk("div","pg adminpg");var bar=mk("div","pgbar");var back=mk("a","btn","→ לדף הראשי");back.href="#";bar.appendChild(back);w.appendChild(bar);p.appendChild(w);p.classList.add("open");
-  w.appendChild(mk("h2",null,"🛡️ תור אישורים"));if(!isOwnerV){w.appendChild(mk("p","warn","העמוד הזה מיועד למנהל האפליקציה בלבד."));return}
-  var it=pendingItems();w.appendChild(mk("p","lead2",it.length?"פריטים שממתינים לבדיקה: "+it.length+". קברים חדשים ודיווחי מיקום מופיעים לכולם רק אחרי אישור.":"אין פריטים שממתינים לאישור."));
+  w.appendChild(mk("h2",null,"🛡️ תור אישורים"));if(!isOwnerV){w.appendChild(mk("p","warn","העמוד הזה מיועד למנהל האפליקציה בלבד."));if(window.adminLogin){var al=mk("button","btn","כניסת מנהל עם Google");al.type="button";al.onclick=window.adminLogin;w.appendChild(al)}return}
+  var it=pendingItems();w.appendChild(mk("p","lead2",it.length?"פריטים שממתינים לבדיקה: "+it.length+". קברים, סיפורים ודיווחי מיקום מופיעים לכולם רק אחרי אישור.":"אין פריטים שממתינים לאישור."));
   it.forEach(function(o){var x=o.x,c=mk("article","qitem");
     if(x.type==="grave"){var g=cleanG(x.g);c.appendChild(mk("b",null,"קבר חדש: "+(g?g.name:"(נתונים לא תקינים)")));if(g){c.appendChild(mk("p",null,[g.city,g.period,g.address].filter(Boolean).join(" · ")));c.appendChild(mk("p","qsum",(g.summary||"").length>240?g.summary.slice(0,230).replace(/\s+\S*$/,"")+"…":g.summary));if(hasC(g))c.appendChild(link("https://www.google.com/maps/search/?api=1&query="+g.lat+","+g.lng,"בדוק מיקום בגוגל מפות"))}}
+    else if(x.type==="story"){var st=cleanSt(x.story),sg=st&&byId(st.graveId);c.appendChild(mk("b",null,st?SKIND[st.kind]+": "+(sg?sg.name:st.graveId):"(נתונים לא תקינים)"));if(st){c.appendChild(mk("p",null,st.by?"מאת: "+st.by:""));c.appendChild(mk("p","qsum",st.text))}}
     else{var gg=byId(String(x.graveId));c.appendChild(mk("b",null,"דיווח מיקום: "+(gg?gg.name:String(x.name||x.graveId))));c.appendChild(mk("p",null,"דיוק "+(+x.acc||"?")+" מ׳"+(gg&&hasC(gg)?" · מרחק מהמיקום הרשום: "+fmtKm(km(gg.lat,gg.lng,+x.lat,+x.lng)):"")));c.appendChild(link("https://www.google.com/maps/search/?api=1&query="+(+x.lat)+","+(+x.lng),"הצג את המיקום המדווח"))}
     c.appendChild(mk("small",null,x.ts?new Date(+x.ts).toLocaleString("he-IL"):""));
     var r=mk("div","row"),ok=mk("button","btn primary","✓ אשר"),no=mk("button","btn","✕ דחה");ok.type=no.type="button";
     ok.onclick=function(){ok.disabled=no.disabled=true;var pr;if(x.type==="grave"){var g=cleanG(x.g);if(!g){toast("נתונים לא תקינים");return}pr=sdb.doc("graves/"+g.id).set(g)}
+      else if(x.type==="story"){var st=cleanSt(x.story);if(!st){toast("נתונים לא תקינים");return}var items=(stDocs[o.uid]||[]).filter(function(i){return String(i.id)!==st.id}).map(stItem);items.push(stItem(x.story));items=items.slice(-60);pr=sdb.doc("ustories/"+o.uid).set({items:items}).then(function(){stDocs[o.uid]=items})}
       else{var m={};Object.keys(adminLocs).forEach(function(k){m[k]=adminLocs[k]});m[String(x.graveId)]=[+x.lat,+x.lng,Date.now()];pr=sdb.doc("admin/locs").set({g:m})}
       pr.then(function(){return markDone(x.id)}).then(function(){toast("אושר")},function(){ok.disabled=no.disabled=false;toast("הפעולה נכשלה")})};
     no.onclick=function(){ok.disabled=no.disabled=true;markDone(x.id).then(function(){toast("נדחה")},function(){ok.disabled=no.disabled=false;toast("הפעולה נכשלה")})};
@@ -1968,9 +1973,14 @@ function onStSnap(snap){storiesShared=[];stDocs={};
   var ids={};storiesShared.forEach(function(s){ids[s.id]=1});
   var left=storiesLocal.filter(function(s){return !ids[s.id]});if(left.length!==storiesLocal.length){storiesLocal=left;saveStLocal()}
   flushStories();refreshStories()}
-function flushStories(){if(!(stSynced&&!stFlushed&&myUid&&storiesLocal.length))return;stFlushed=true;var p=Promise.resolve();storiesLocal.forEach(function(s){p=p.then(function(){return putStory(s)}).catch(function(){})})}
+function submitStory(it){var c=stItem(it);return addSub({id:"q"+c.id,type:"story",graveId:c.graveId,story:c})}
+function flushStories(){if(!(sdb&&stSynced&&!stFlushed&&myUid&&adminQReady))return;stFlushed=true;var sent={},d=doneSet();try{sent=JSON.parse(localStorage.getItem("tz_stsent")||"{}")||{}}catch(e){}
+  mySubs.forEach(function(x){if(x.type==="story")sent[x.story&&x.story.id]=1});
+  storiesLocal.forEach(function(s){if(!sent[s.id]&&!d["q"+s.id]){sent[s.id]=1;submitStory(s).catch(function(){})}});
+  try{localStorage.setItem("tz_stsent",JSON.stringify(sent))}catch(e){}}
 function refreshStories(){if(stView&&document.body.contains(stView.list))drawStories(stView.g,stView.list)}
 function delStory(s,ok){if(!ok){askConfirm("למחוק את הסיפור?",function(){delStory(s,true)});return}
+  mySubs=mySubs.filter(function(x){return x.id!=="q"+s.id});saveSubsLocal();if(sdb&&myUid)flushSubs().catch(function(){});
   if(s.local){storiesLocal=storiesLocal.filter(function(x){return x.id!==s.id});saveStLocal();refreshStories();toast("נמחק");return}
   if(!sdb||!s.uid)return;var rest=(stDocs[s.uid]||[]).filter(function(x){return String(x.id)!==s.id}).map(stItem);sdb.doc("ustories/"+s.uid).set({items:rest}).then(function(){stDocs[s.uid]=rest;toast("נמחק")},function(){toast("לא הצלחנו למחוק. נסו שוב.")})}
 function drawStories(g,list){list.textContent="";var all=storiesOf(g.id),cnt={all:all.length,story:0,yeshua:0,segula:0};all.forEach(function(s){cnt[s.kind]++});
@@ -2011,14 +2021,14 @@ function storySection(g,w){var h=mk("h3",null,"סיפורים, ישועות וס
     function done(){ta.value="";ctr.textContent="0 / 1500";f.hidden=true;open.hidden=false;stFilter="all";refreshStories()}
     sb.disabled=true;
     markMine(it.id);
-    if(sdb&&stSynced&&myUid){putStory(it).then(function(){sb.disabled=false;toast("תודה! הסיפור שותף עם כולם");done()},
-      function(){sb.disabled=false;local("הסיפור נשמר במכשיר שלך. אין הרשאה לשתף אותו עם כולם.")})}
+    if(sdb&&myUid){storiesLocal.push(it);saveStLocal();submitStory(it).then(function(){sb.disabled=false;toast("תודה! הסיפור נשלח לאישור ויופיע לכולם אחרי שיאושר");done()},
+      function(){sb.disabled=false;toast("הסיפור נשמר במכשיר שלך, אבל השליחה נכשלה");done()})}
     else{sb.disabled=false;local("הסיפור נשמר במכשיר שלך");waSend("הסיפור נשמר במכשיר שלכם. כדי שיתווסף לאתר לכולם, שלחו אותו אלינו בוואטסאפ.",[SKIND[kind]+" – לאתר דרך צדיקים","קבר: "+g.name,by?"מאת: "+by:"",t,graveUrl(g)])}};
   var list=mk("div","stlist");w.appendChild(list);
   stView={g:g,list:list,count:cn,jump:stView&&stView.pendingJump};drawStories(g,list)}
 
 /* ---------- reels ---------- */
-var APP_URL="https://amitaimysmarty-tech.github.io/derech-tzadikim-/";
+var APP_URL="https://derech-tzadikim-il.web.app/";
 function waSend(q,lines,yl){askConfirm(q,function(){var u="https://wa.me/"+CONTACT_PHONE+"?text="+encodeURIComponent(lines.filter(Boolean).join("\n"));var w=window.open(u,"_blank");if(w)w.opener=null;else location.href=u},yl||"שליחה בוואטסאפ")}
 function graveUrl(g){return APP_URL+"#g-"+g.id}
 function graveLines(g){return ["קבר חדש לאתר דרך צדיקים","שם: "+g.name,g.period?"תקופה: "+g.period:"","יישוב: "+g.city,g.address?"כתובת: "+g.address:"",g.lat!=null?"מיקום: https://www.google.com/maps/search/?api=1&query="+g.lat+","+g.lng:"","על הצדיק: "+g.summary]}
@@ -2038,7 +2048,7 @@ function rebuildCm(){cmByReel={};Object.keys(cmDocs).forEach(function(uid){(cmDo
   Object.keys(cmByReel).forEach(function(k){cmByReel[k].sort(function(a,b){return a.ts-b.ts})})}
 function myLiked(id){return myUid&&likeDocs[myUid]?likeDocs[myUid].indexOf(id)>-1:!!myLikesLocal[id]}
 function reelsOf(gid){return reelsAll.filter(function(r){return r.graves.indexOf(gid)>-1})}
-function canWrite(){return !!(sdb&&myUid)}
+function canWrite(){return !!(sdb&&myUid&&assetsApi)}
 var nameCache={};
 function names(ids,cb){ids=ids.filter(function(i){return i&&!nameCache[i]});if(!userApi||!userApi.profiles||!ids.length){cb();return}
   userApi.profiles(ids).then(function(ps){ids.forEach(function(i){nameCache[i]=(ps&&ps[i]&&ps[i].name)||""});cb()},function(){cb()})}
@@ -2228,5 +2238,10 @@ fetch("ded.json").then(function(r){return r.json()}).then(function(D){var now=ne
 var t=mk("a","btn","📞 "+pretty);t.href="tel:+"+n;w.appendChild(t)})();
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script defer src="/__/firebase/10.12.2/firebase-app-compat.js"></script>
+<script defer src="/__/firebase/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="/__/firebase/10.12.2/firebase-firestore-compat.js"></script>
+<script defer src="/__/firebase/init.js"></script>
+<script defer src="fb.js"></script>
 </body>
 </html>
