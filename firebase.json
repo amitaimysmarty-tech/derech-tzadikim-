@@ -1,0 +1,38 @@
+{
+ "hosting": {
+  "site": "derech-tzadikim-il",
+  "public": ".",
+  "ignore": [
+   "firebase.json",
+   "*.bat",
+   "*.sh",
+   ".*",
+   "**/.*",
+   "**/node_modules/**",
+   "*.rules"
+  ],
+  "headers": [
+   {
+    "source": "/@(sw.js|index.html|fb.js|track.js|admin.html)",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "no-cache"
+     }
+    ]
+   }
+  ]
+ },
+ "firestore": {
+  "rules": "firestore.rules"
+ },
+ "auth": {
+  "providers": {
+   "anonymous": true,
+   "googleSignIn": {
+    "oAuthBrandDisplayName": "דרך צדיקים",
+    "supportEmail": "amitaihatuka1@gmail.com"
+   }
+  }
+ }
+}

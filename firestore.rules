@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'amitaihatuka1@gmail.com';
+    }
+    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+    function list(max) {
+      return request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is list && request.resource.data.items.size() <= max;
+    }
+    match /ustories/{uid} {
+      allow read: if true;
+      // only the admin adds or edits; a user may only remove their own stories
+      allow create: if admin();
+      allow delete: if admin() || mine(uid);
+      allow update: if admin() || (mine(uid) && list(60)
+        && request.resource.data.items.size() < resource.data.items.size()
+        && request.resource.data.items.toSet().difference(resource.data.items.toSet()).size() == 0);
+    }
+    match /subs/{uid} {
+      allow read: if admin() || mine(uid);
+      allow write: if admin() || (mine(uid) && list(40));
+    }
+    match /graves/{id} { allow read: if true; allow write: if admin(); }
+    match /admin/{id}  { allow read: if true; allow write: if admin(); }
+    match /stats/{day} {
+      allow read: if admin();
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['s','sec','inst','f','g']);
+    }
+    match /photos/{id} { allow read: if true; allow write: if admin(); }
+  }
+}
