@@ -792,7 +792,7 @@ body:has(#nl-badge-frame)::after{content:"";position:fixed;inset-inline:0;bottom
   <p class="mg">מידע</p>
   <button type="button" class="instb" data-act="install"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>הורדת האפליקציה</button>
   <button type="button" data-act="about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>אודות וזיכוי הרבים</button>
-  <button type="button" data-act="donate"><svg class="ic" aria-hidden="true"><use href="#i-handshake"/></svg>שותפות, תרומה ויצירת קשר</button>
+  <button type="button" data-act="contact"><svg class="ic" aria-hidden="true"><use href="#i-handshake"/></svg>יצירת קשר</button>
   <button type="button" data-act="sources"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>מקורות ואמינות המידע</button>
 </nav>
 
@@ -861,8 +861,6 @@ body:has(#nl-badge-frame)::after{content:"";position:fixed;inset-inline:0;bottom
     </div>
   </section>
 
-  <section class="dedic" id="dedic" aria-labelledby="dedicH" hidden><h2 id="dedicH">לזכות ולעילוי</h2><div id="dedicL"></div></section>
-
   <section class="mission" id="mission" aria-labelledby="missionH">
     <div class="mtext">
     <svg class="menorah" viewBox="0 0 120 92" aria-hidden="true"><g fill="none" stroke="#efc668" stroke-width="3" stroke-linecap="round"><path d="M60 14V72"/><path d="M16 14A44 44 0 0 0 104 14"/><path d="M30 14A30 30 0 0 0 90 14"/><path d="M44 14A16 16 0 0 0 76 14"/><path d="M42 86H78M50 86 60 72 70 86"/></g><g fill="#efc668"><path d="M16 3c3 4 3 7 0 9-3-2-3-5 0-9z"/><path d="M30 3c3 4 3 7 0 9-3-2-3-5 0-9z"/><path d="M44 3c3 4 3 7 0 9-3-2-3-5 0-9z"/><path d="M60 3c3 4 3 7 0 9-3-2-3-5 0-9z"/><path d="M76 3c3 4 3 7 0 9-3-2-3-5 0-9z"/><path d="M90 3c3 4 3 7 0 9-3-2-3-5 0-9z"/><path d="M104 3c3 4 3 7 0 9-3-2-3-5 0-9z"/></g></svg>
@@ -885,13 +883,10 @@ body:has(#nl-badge-frame)::after{content:"";position:fixed;inset-inline:0;bottom
     <p class="mnote">אנחנו מקפידים על מידע אמיתי ומאומת. לכל קבר כתוב מאיפה המידע, והתמונות הן ברישיון חופשי או באדיבות משתמשים.</p>
     <button type="button" class="btn mabout" data-act="about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>אודות ומקורות המידע</button>
     </div>
-    <div class="donate" id="donate">
-      <h3><svg class="ic" aria-hidden="true"><use href="#i-handshake"/></svg>תרומה לאחזקת האתר</h3>
-      <p>האפליקציה ניתנת בחינם לכולם. בתרומה לאחזקת האתר אתם זוכים לזכות את הרבים, והשמות שתבחרו יוצגו כאן למשך 3 חודשים, <b>לעילוי נשמת</b> או <b>לרפואה שלמה</b>.</p>
-      <div class="dtiers" id="dTiers" role="group" aria-label="בחירת סכום תרומה"></div>
-      <form class="dform" id="dForm" hidden></form>
-      <p>לשאלות ולתיאום:</p>
-      <div class="dbtns" id="donateBtns"></div>
+    <div class="donate" id="contact">
+      <h3>יצירת קשר</h3>
+      <p>לשאלות, תיקונים והצעות:</p>
+      <div class="dbtns" id="contactBtns"></div>
     </div>
   </section>
 
@@ -1840,10 +1835,10 @@ function showTours(keep){var p=$("tour"),sy=keep?p.scrollTop:0;p.textContent="";
 
 document.querySelectorAll("[data-act]").forEach(function(b){b.onclick=function(){var a=b.getAttribute("data-act");menu(false);
   doAct(a)}});
-var VIEWS={upcoming:"hillula",finder:"list",about:"about",sources:"about",donate:"about",guide:"guide"},lastView="";
+var VIEWS={upcoming:"hillula",finder:"list",about:"about",sources:"about",contact:"about",guide:"guide"},lastView="";
 function setView(v){var hm=$("home");if(hm.dataset.view===v)return;hm.dataset.view=v;window.scrollTo(0,0)}
 function goHome(id,cb){var v=VIEWS[id]||"";$("mapModal").classList.remove("open");if(location.hash.replace("#","")!==v)location.hash=v;else setView(v);
-  setTimeout(function(){var t=$(id);if(t&&(id==="sources"||id==="donate"))t.scrollIntoView({behavior:"smooth",block:"start"});else window.scrollTo(0,0);if(cb)cb()},90)}
+  setTimeout(function(){var t=$(id);if(t&&(id==="sources"||id==="contact"))t.scrollIntoView({behavior:"smooth",block:"start"});else window.scrollTo(0,0);if(cb)cb()},90)}
 function goTour(id){location.hash="tours";setTimeout(function(){var t=$(id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},150)}
 function doAct(a){
   if(a==="luach"){location.hash="luach"}
@@ -1864,12 +1859,10 @@ function doAct(a){
   else if(a==="hillula")goHome("upcoming");
   else if(a==="all"){state.region="all";state.stream="all";state.q="";$("q").value="";$("stream").value="all";state.limit=40;buildChips();render(false);goHome("finder")}
   else if(a==="add")openForm();
-  else if(a==="reels")location.hash="reels";
-  else if(a==="reelup")openReelUp("");
   else if(a==="install")installApp();
   else if(a==="about")goHome("about");
   else if(a==="sources")goHome("sources");
-  else if(a==="donate")goHome("donate");
+  else if(a==="contact")goHome("contact");
   else if(a==="home")location.hash=""}
 function menuChips(){var ms=$("mStreams"),mr=$("mRegions");ms.textContent="";mr.textContent="";
   Array.prototype.forEach.call($("stream").options,function(o){if(o.value==="all")return;var b=mk("button","chip",o.textContent);b.type="button";b.setAttribute("aria-pressed",state.stream===o.value);
@@ -2142,7 +2135,7 @@ function posterOf(file){return new Promise(function(res){try{var u=URL.createObj
   v.onseeked=function(){try{var k=Math.min(1,540/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);c.toBlob(function(b){fin(b)},"image/jpeg",.75)}catch(e){fin(null)}};
   v.onerror=function(){fin(null)};setTimeout(function(){fin(null)},8000);v.src=u}catch(e){res(null)}})}
 function durOf(file){return new Promise(function(res){var u=URL.createObjectURL(file),v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=function(){var d=v.duration;URL.revokeObjectURL(u);res(d)};v.onerror=function(){URL.revokeObjectURL(u);res(-1)};v.src=u})}
-function openReelUp(gid){var m=$("rup");m.textContent="";var f=mk("form","form");f.noValidate=true;f.appendChild(mk("h2",null,"🎬 העלאת רילס"));
+function openReelUp(gid){return; /* העלאת סרטונים מושבתת זמנית */var m=$("rup");m.textContent="";var f=mk("form","form");f.noValidate=true;f.appendChild(mk("h2",null,"🎬 העלאת רילס"));
   if(!canWrite()||!assetsApi){f.appendChild(mk("p",null,"העלאת רילס אפשרית למשתמשים מחוברים שקיבלו הרשאת השתתפות באפליקציה. אפשר לצפות, לסמן לייק אצלכם ולשתף גם בלי הרשאה."));
     var c0=mk("button","btn","סגירה");c0.type="button";c0.onclick=function(){m.classList.remove("open")};f.appendChild(c0);m.appendChild(f);m.classList.add("open");return}
   var me0=mk("p","hint","הסרטון יתויג בשם המשתמש שלך: ");var meN=mk("b",null,"@"+nm(myUid));me0.appendChild(meN);f.appendChild(me0);names([myUid],function(){meN.textContent="@"+nm(myUid)});
@@ -2221,20 +2214,12 @@ buildChips();buildMap();
 fetch("data.json").then(function(r){return r.json()}).then(function(d){graves=d.map(function(g){g.user=false;return g});applyLocs();render(false);route();updTourBadge();calTile();})
  .catch(function(){$("count").textContent="לא ניתן לטעון את מאגר הקברים. נסו לרענן.";render(false)});
 
-var CONTACT_PHONE="972526418667";/* מספר ליצירת קשר לתרומות, בפורמט בינלאומי ללא +, למשל 9725XXXXXXXX */
-(function(){var w=$("donateBtns");if(!w)return;var n=CONTACT_PHONE.replace(/\D/g,"");if(!n){$("donate").hidden=true;return}
+var CONTACT_PHONE="972526418667";/* מספר ליצירת קשר, בפורמט בינלאומי ללא +, למשל 9725XXXXXXXX */
+(function(){var w=$("contactBtns");if(!w)return;var n=CONTACT_PHONE.replace(/\D/g,"");if(!n){$("contact").hidden=true;return}
 var loc=n.indexOf("972")===0?"0"+n.slice(3):n,pretty=loc.length===10?loc.slice(0,3)+"-"+loc.slice(3):loc;
-var a=mk("a","btn","💬 וואטסאפ");a.href="https://wa.me/"+n+"?text="+encodeURIComponent("שלום, יש לי שאלה על תרומה לאתר \"דרך צדיקים\"");a.target="_blank";a.rel="noopener";w.appendChild(a);
-var KD=["לעילוי נשמת","לרפואה שלמה"],tr=$("dTiers"),fm=$("dForm");
-[[50,1,"שם אחד"],[100,2,"שני שמות"],[150,4,"4 שמות"]].forEach(function(x){var b=mk("button","dtier");b.type="button";b.setAttribute("aria-pressed","false");b.appendChild(mk("b",null,x[0]+" ₪"));b.appendChild(mk("span",null,x[2]));b.appendChild(mk("small",null,"ל־3 חודשים"));
- b.onclick=function(){Array.prototype.forEach.call(tr.children,function(y){y.setAttribute("aria-pressed",y===b)});var old=Array.prototype.map.call(fm.querySelectorAll(".dn"),function(d){return [d.querySelector("input").value,d.querySelector("select").value]});fm.textContent="";fm.hidden=false;
-  for(var i=0;i<x[1];i++){var d=mk("div","dn"),l=mk("label",null,x[1]>1?"שם "+(i+1):"השם"),n1=mk("input"),s1=mk("select");n1.id="dn"+i;l.htmlFor=n1.id;n1.maxLength=60;n1.placeholder="למשל: משה בן שרה";KD.forEach(function(k){s1.appendChild(mk("option",null,k))});s1.setAttribute("aria-label","לעילוי נשמת או לרפואה שלמה");if(old[i]){n1.value=old[i][0];s1.value=old[i][1]}d.appendChild(l);d.appendChild(n1);d.appendChild(s1);fm.appendChild(d)}
-  fm.appendChild(mk("p","mnote","השמות יוצגו באתר לכל המבקרים. התשלום מתואם איתנו בוואטסאפ, והשמות יעלו לאחר קבלת התרומה."));var sb=mk("button","btn primary","💬 שליחה בוואטסאפ – "+x[0]+" ₪");sb.type="submit";fm.appendChild(sb);
-  fm.onsubmit=function(e){e.preventDefault();var L=[];Array.prototype.forEach.call(fm.querySelectorAll(".dn"),function(d){var v=d.querySelector("input").value.trim();if(v)L.push(d.querySelector("select").value+": "+v)});if(!L.length){toast("כתבו לפחות שם אחד");fm.querySelector("input").focus();return}
-   window.open("https://wa.me/"+n+"?text="+encodeURIComponent("שלום, אשמח לתרום "+x[0]+" ₪ לאחזקת האתר \"דרך צדיקים\".\nהשמות להצגה למשך 3 חודשים:\n"+L.join("\n")),"_blank","noopener")}};tr.appendChild(b)});
-/* ded.json: [{"n":"name","k":0 for ilui neshama | 1 for refua,"from":"YYYY-MM-DD"}]; each name is shown for 3 months */
-fetch("ded.json").then(function(r){return r.json()}).then(function(D){var now=new Date(),A=D.filter(function(x){var a=x.from.split("-"),f=new Date(+a[0],a[1]-1,+a[2]),e=new Date(+a[0],+a[1]+2,1),ld=new Date(e.getFullYear(),e.getMonth()+1,0).getDate();e.setDate(Math.min(+a[2],ld));return now>=f&&now<e});if(!A.length)return;
- KD.forEach(function(k,i){var N=A.filter(function(x){return x.k===i});if(!N.length)return;$("dedicL").appendChild(mk("h3",null,k));N.forEach(function(x){$("dedicL").appendChild(mk("p",null,x.n))})});$("dedic").hidden=false}).catch(function(){});
+var a=mk("a","btn","💬 וואטסאפ");a.href="https://wa.me/"+n+"?text="+encodeURIComponent("שלום, יש לי שאלה על האתר \"דרך צדיקים\"");a.target="_blank";a.rel="noopener";w.appendChild(a);
+
+
 var t=mk("a","btn","📞 "+pretty);t.href="tel:+"+n;w.appendChild(t)})();
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
@@ -2242,6 +2227,6 @@ var t=mk("a","btn","📞 "+pretty);t.href="tel:+"+n;w.appendChild(t)})();
 <script defer src="/__/firebase/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="/__/firebase/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="/__/firebase/init.js"></script>
-<script defer src="fb.js"></script>
+<script defer src="fb.js"></script><script defer src="track.js"></script>
 </body>
 </html>

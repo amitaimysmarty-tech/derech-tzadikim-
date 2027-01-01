@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ניהול – דרך צדיקים</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700&family=Assistant:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--muted:#5f6779;--bg:#f6f4ef;--card:#fff;--line:#e3ded2;--navy:#14213d;--gold:#a8863a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,Arial,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:2px solid var(--gold)}
+.hd{max-width:1120px;margin:auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,b.n{font-family:"Frank Ruhl Libre",serif}h1{margin:0;font-size:24px}h2{font-size:19px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#st{font-size:13px;color:#d9d3c3}main,nav{max-width:1120px;margin:auto;padding:12px 20px}
+button,input,select{font:inherit;padding:8px 16px;border-radius:4px;border:1px solid var(--line);background:var(--card);color:inherit}
+button{cursor:pointer}button:hover{border-color:var(--gold)}.go{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav{border-bottom:1px solid var(--line)}nav button{border:0;background:none;border-radius:0;border-bottom:3px solid transparent;color:var(--muted)}nav button.on{color:var(--ink);font-weight:700;border-color:var(--gold)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}nav.row{margin:0 auto}
+.kpi{flex:1 1 170px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);padding:16px}b.n{font-size:34px;display:block}.kpi span{color:var(--muted);font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);padding:20px;margin:16px 0;overflow-x:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;text-align:start;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--muted);cursor:pointer}
+.bar{height:8px;background:var(--navy)}.err{color:#9b1c1c;font-weight:700}
+</style></head><body><header><div class="hd"><h1>דרך צדיקים · לוח ניהול</h1><div><span id="st">לא מחובר</span> <button id="rf" hidden>רענון</button> <button id="out" hidden>יציאה</button></div></div></header>
+<nav class="row" id="nav" hidden></nav><main id="m"><button class="go" id="in">כניסת מנהל עם Google</button></main>
+<script src="/__/firebase/10.12.2/firebase-app-compat.js"></script><script src="/__/firebase/10.12.2/firebase-auth-compat.js"></script><script src="/__/firebase/10.12.2/firebase-firestore-compat.js"></script><script src="/__/firebase/init.js"></script>
+<script>
+var auth=firebase.auth(),db=firebase.firestore(),FV=firebase.firestore.FieldValue,D={stats:{},subs:[],done:[],graves:[],stories:[],removed:[],locs:{},base:[]},tab="סקירה",days=30,sort="v",q="";
+var REG={north:"צפון",jlm:"ירושלים",center:"מרכז",south:"דרום",judea:"יהודה",abroad:"חו״ל"};
+var F={home:"דף הבית",grave:"עמודי קברים",list:"רשימה",map:"מפה",hillula:"הילולות",navigate:"ניווט",trip:"הוספה לסיור",share:"שיתופים",tours:"סיורים",teh:"תהילים",cal:"לוח שנה",add:"הוספת קבר"};
+function $(i){return document.getElementById(i)}
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function put(p){for(var i=1;i<arguments.length;i++)p.appendChild(arguments[i]);return p}
+function btn(x,fn,c){var b=el("button",x,c);b.onclick=fn;return b}
+function run(p){p.then(null,function(){alert("הפעולה נכשלה")})}
+function all(){return D.base.concat(D.graves)}
+function name(id){var g=all().find(function(g){return g.id===id});return g?g.name:id}
+function box(title){var b=el("div",null,"box");put(b,el("h2",title));put($("m"),b);return b}
+function table(p,head,rows,keys){var t=el("table"),h=el("tr");head.forEach(function(x,i){var c=el("th",x);if(keys&&keys[i])c.onclick=function(){sort=keys[i];draw()};put(h,c)});put(t,h);rows.forEach(function(r){var tr=el("tr");r.forEach(function(c){var td=el("td");c instanceof Node?put(td,c):td.textContent=c;put(tr,td)});put(t,tr)});put(p,t);if(!rows.length)put(p,el("p","עדיין אין נתונים"))}
+function bar(v,max){var d=el("div",null,"bar");d.style.width=Math.max(4,v/max*200)+"px";var w=el("div",String(v));put(w,d);return w}
+function ymd(n){return new Date(Date.now()-n*864e5).toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"})}
+function sum(){var r={s:0,sec:0,inst:0,f:{},g:{}},from=ymd(days);
+ Object.keys(D.stats).forEach(function(day){if(day<=from)return;var d=D.stats[day];r.s+=d.s||0;r.sec+=d.sec||0;r.inst+=d.inst||0;for(var k in d.f)r.f[k]=(r.f[k]||0)+d.f[k];for(var i in d.g){var o=r.g[i]=r.g[i]||{};for(var m in d.g[i])o[m]=(o[m]||0)+d.g[i][m]}});return r}
+function draw(){
+ $("nav").hidden=false;$("nav").textContent="";var wait=D.subs.filter(function(x){return D.done.indexOf(x.id)<0});
+ ["סקירה","צדיקים","אישורים","תכנים"].forEach(function(n){put($("nav"),btn(n+(n==="אישורים"&&wait.length?" ("+wait.length+")":""),function(){tab=n;draw()},n===tab?"on":""))});
+ var m=$("m");m.textContent="";var r=sum();
+ if(tab==="סקירה"||tab==="צדיקים"){var sel=el("select");[1,7,30,90].forEach(function(n){var o=el("option",n===1?"היום":n+" ימים אחרונים");o.value=n;put(sel,o)});sel.value=days;sel.onchange=function(){days=+sel.value;draw()};put(m,sel)}
+ if(tab==="סקירה"){var k=el("div",null,"row");[["כניסות",r.s],["התקנות",r.inst],["דקות שימוש בממוצע",r.s?(r.sec/60/r.s).toFixed(1):0],["לחיצות ניווט",r.f.navigate||0],["ממתינים לאישור",wait.length]].forEach(function(a){var c=el("div",null,"kpi");put(c,el("b",a[1],"n"),el("span",a[0]));put(k,c)});put(m,k);
+  var keys=Object.keys(r.f).sort(function(a,b){return r.f[b]-r.f[a]}),mx=r.f[keys[0]]||1;table(box("הפיצ׳רים הכי בשימוש"),["פיצ׳ר","שימושים"],keys.map(function(x){return[F[x]||x,bar(r.f[x],mx)]}));
+  table(box("כניסות לפי יום"),["תאריך","כניסות"],Array.from({length:Math.min(days,14)},function(_,n){var d=ymd(n);return[d,(D.stats[d]||{}).s||0]}));
+  put(m,el("p","הנתונים נאספים מרגע ההעלאה. ״ניווט״ סופר לחיצות על Waze או מפות, לא נסיעות שבוצעו. התקנות באייפון אינן נספרות."))}
+ if(tab==="צדיקים"){var st={};D.stories.forEach(function(s){st[s.graveId]=(st[s.graveId]||0)+1});var ids=Object.keys(Object.assign({},r.g,st));
+  var val=function(i,k){var g=r.g[i]||{};if(k==="st")return st[i]||0;if(k==="p"){var x=all().find(function(a){return a.id===i});return x&&x.photo?1:0}return g[k]||0};
+  ids.sort(function(a,b){return val(b,sort)-val(a,sort)});
+  table(box("פעילות לפי צדיק"),["צדיק","צפיות","ניווטים","נוספו לסיור","שיתופים","סיפורים","תמונה"],ids.slice(0,200).map(function(i){return[name(i),val(i,"v"),val(i,"n"),val(i,"t"),val(i,"s"),val(i,"st"),val(i,"p")?"יש":"אין"]}),[0,"v","n","t","s","st","p"])}
+ if(tab==="אישורים"){if(!wait.length)put(m,el("p","אין פריטים שממתינים לאישור."));
+  wait.forEach(function(x){var v=x.g||x.story||x,b=box(x.type==="grave"?"קבר חדש: "+v.name:x.type==="story"?"סיפור: "+name(v.graveId):"מיקום: "+name(x.graveId));
+   put(b,el("p",x.type==="grave"?[v.city,v.address,v.summary].join(" | "):x.type==="story"?(v.by||"")+": "+v.text:x.lat+", "+x.lng+" (דיוק "+x.acc+" מ׳)"));
+   function done(){return db.doc("admin/queue").set({done:FV.arrayUnion(x.id)},{merge:true})}
+   put(b,btn("אשר",function(){var p;if(x.type==="grave")p=db.doc("graves/"+v.id).set(v);else if(x.type==="story")p=db.doc("ustories/"+x.uid).set({items:FV.arrayUnion(v)},{merge:true});else{var o={};o[x.graveId]=[+x.lat,+x.lng,Date.now()];p=db.doc("admin/locs").set({g:o},{merge:true})}run(p.then(done))},"go"),btn("דחה",function(){run(done())}))})}
+ if(tab==="תכנים"){var f=box("הוספת קבר"),row=el("div",null,"row"),inp={};[["name","שם הצדיק"],["city","עיר"],["lat","קו רוחב"],["lng","קו אורך"],["summary","תיאור"]].forEach(function(a){var i=el("input");i.placeholder=a[1];inp[a[0]]=i;put(row,i)});
+  var rg=el("select");Object.keys(REG).forEach(function(k){var o=el("option",REG[k]);o.value=k;put(rg,o)});
+  put(f,put(row,rg,btn("הוסף לאתר",function(){if(!inp.name.value.trim()||!inp.city.value.trim())return alert("חסרים שם ועיר");var id="u"+Date.now().toString(36),g={id:id,name:inp.name.value,city:inp.city.value,summary:inp.summary.value,region:rg.value,lat:parseFloat(inp.lat.value)||null,lng:parseFloat(inp.lng.value)||null,user:true};run(db.doc("graves/"+id).set(g))},"go")));
+  var s=box("הסתרה והחזרה של קברים");put(s,el("p","שימו לב: ההסתרה נשמרת, אבל עדיין לא משפיעה על האתר.","err"));var i=el("input");i.placeholder="חיפוש לפי שם או עיר";i.value=q;var res=el("div");put(s,i,res);
+  var list=function(){q=i.value;res.textContent="";var found=all().filter(function(g){return q.length>1?(g.name+" "+g.city).indexOf(q)>-1:D.removed.indexOf(g.id)>-1}).slice(0,30);
+   table(res,["שם","עיר",""],found.map(function(g){var off=D.removed.indexOf(g.id)>-1;return[g.name,g.city,btn(off?"החזר":"הסתר",function(){run(db.doc("admin/removed").set({ids:off?FV.arrayRemove(g.id):FV.arrayUnion(g.id)},{merge:true}))})]}))};i.oninput=list;list();
+  table(box("סיפורים שפורסמו"),["צדיק","סיפור",""],D.stories.map(function(t){return[name(t.graveId),t.text,btn("מחק",function(){if(confirm("למחוק את הסיפור?"))run(db.doc("ustories/"+t.uid).set({items:t.all.filter(function(a){return a.id!==t.id})}))})]}))}
+}
+var timer,started;
+function later(){clearTimeout(timer);timer=setTimeout(function(){if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return later();draw()},300)}
+function status(x,bad){$("st").textContent=x;$("st").style.color=bad?"#ffb4b4":""}
+function live(){status("עודכן "+new Date().toLocaleTimeString("he-IL"))}
+function fail(e){status("שגיאה בטעינה: "+(e&&e.code||e),true)}
+function login(){run(auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()))}
+$("in").onclick=login;$("rf").onclick=function(){location.reload()};$("out").onclick=function(){auth.signOut().then(function(){location.reload()})};
+auth.onAuthStateChanged(function(u){if(!u||u.isAnonymous||started)return;$("out").hidden=false;status("טוען…");
+ db.collection("subs").get().then(function(){started=true;$("rf").hidden=false;fetch("/data.json").then(function(r){return r.json()}).then(function(d){D.base=d;later()}).catch(fail);
+  function col(n,fn){db.collection(n).onSnapshot(function(s){fn(s.docs);live();later()},fail)}
+  function doc(p,fn){db.doc(p).onSnapshot(function(s){fn(s.data()||{});live();later()},fail)}
+  col("stats",function(a){D.stats={};a.forEach(function(d){D.stats[d.id]=d.data()})});
+  col("subs",function(a){D.subs=[];a.forEach(function(d){(d.data().items||[]).forEach(function(x){D.subs.push(Object.assign({uid:d.id},x))})})});
+  col("graves",function(a){D.graves=a.map(function(d){return d.data()})});
+  col("ustories",function(a){D.stories=[];a.forEach(function(d){var items=d.data().items||[];items.forEach(function(x){D.stories.push(Object.assign({uid:d.id,all:items},x))})})});
+  doc("admin/queue",function(v){D.done=v.done||[]});doc("admin/removed",function(v){D.removed=v.ids||[]});draw()},
+ function(e){if(e.code==="permission-denied"){status("החשבון "+u.email+" אינו מנהל. לחצו יציאה והיכנסו עם חשבון המנהל.",true)}else fail(e)})});
+</script><script src="admin-he.js" defer></script></body></html>
